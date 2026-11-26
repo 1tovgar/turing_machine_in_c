@@ -1,2 +1,13 @@
-*.o
 *
+
+#dont ignore folders
+!*/
+
+# dont ignore all files w/ exstentions
+!*.*
+
+# dont ignore these aswell
+!Makefile
+!.gitignore
+
+*.o
