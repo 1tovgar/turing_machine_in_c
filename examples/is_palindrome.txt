@@ -1,0 +1,30 @@
+# Является ли слово (алфавит: a, b) палиндромом
+# a - если да, b - если нет
+
+q0 a -> qa _ R
+q0 b -> qb _ R
+q0 _ -> HALT a S
+
+q1 a -> q1 a L
+q1 b -> q1 b L
+q1 _ -> q0 _ R
+
+qa a -> qa a R
+qa b -> qa b R
+qa _ -> qA _ L
+
+qA a -> q1 _ L
+qA b -> qF _ L
+qA _ -> HALT a S
+
+qb a -> qb a R
+qb b -> qb b R
+qb _ -> qB _ L
+
+qB a -> qF _ L
+qB b -> q1 _ L
+qB _ -> HALT a S
+
+qF a -> qF _ L
+qF b -> qF _ L
+qF _ -> HALT b S
