@@ -30,7 +30,24 @@ int main(int argc, char *argv[]) {
     /* TODO: Вывести начальное состояние tm_print_state(&tm, 10).
         В цикле до MAX_STEPS вызывать tm_step(&tm).
         В режиме step_mode ждать нажатия Enter (getchar()). */
-    
+
+    // В --step даём циклу первый вывод
+    if (!step_mode) tm_print_state(&tm, 10);
+    do {
+        if (tm.step_count > MAX_STEPS){
+            fprintf(stderr, "Достигнуто максимальное количество операций (%d)\n", MAX_STEPS);
+            return 1;
+        }
+        if (step_mode){
+            tm_print_state(&tm, 10);
+            fprintf(stdout, "Нажмите ENTER для продолжения...");
+            char ch;
+            while ((ch = getchar()) != '\n');
+        }
+    } while(tm_step(&tm));
+    fprintf(stdout, "\n======РЕЗУЛЬТАТ======");
+    tm_print_state(&tm, 10);
+
     tm_free(&tm);
     return 0;
 }

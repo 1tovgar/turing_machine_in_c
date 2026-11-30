@@ -11,3 +11,6 @@
 !.gitignore
 
 *.o
+
+# Ignore Windows binaries
+*.exe

@@ -64,11 +64,11 @@ int tm_init(TuringMachine *tm, const char *rules_file, const char *initial_tape)
             capacity *= 2;
             TMRule *tmp = realloc(tm->rules, capacity * sizeof(TMRule));
             if (!tmp) {
-            fclose(file);
-            tm_free(tm);
-            return 0;
-        }
-        tm->rules = tmp;
+                fclose(file);
+                tm_free(tm);
+                return 0;
+            }
+            tm->rules = tmp;
         }
 
         TMRule rule;
@@ -83,8 +83,8 @@ int tm_init(TuringMachine *tm, const char *rules_file, const char *initial_tape)
             return 0;
         }
 
-    rule.direction = (MoveDir)dir_char;
-    tm->rules[tm->rules_count++] = rule;
+        rule.direction = (MoveDir)dir_char;
+        tm->rules[tm->rules_count++] = rule;
     }
     fclose(file);
 
@@ -125,16 +125,72 @@ int tm_step(TuringMachine *tm) {
 
 
     /* TODO 2: Найти правило по tm->current_state и tm->head->symbol. Если нет -> вернуть 0. */
+    TMRule *rule = tm->rules;
+    for (;
+        rule <= (tm->rules + tm->rules_count)
+        && (strcmp(rule->current_state, tm->current_state)
+            || rule->read_symbol != tm->head->symbol);
+        rule++
+    );
+
+    if (rule > tm->rules + tm->rules_count) return 0;
+
     /* TODO 3: Записать write_symbol, обновить current_state, увеличить step_count. */
+    tm->head->symbol = rule->write_symbol;
+    strncpy(tm->current_state, rule->next_state, MAX_STATE_LEN);
+    tm->step_count += 1;
+
     /* TODO 4: Сдвинуть головку (MOVE_LEFT / MOVE_RIGHT / MOVE_STAY).
     При выходе за край ленты (prev == NULL или next == NULL) создать узел BLANK_SYMBOL. */
-    (void)tm;
-    return 0;
+    if (rule->direction == MOVE_LEFT){
+        if (!tm->head->prev){
+            tm->head->prev = create_node(BLANK_SYMBOL);
+            tm->head->prev->next = tm->head;
+        }
+        tm->head = tm->head->prev;
+    } else if (rule->direction == MOVE_RIGHT){
+        if (!tm->head->next){
+            tm->head->next = create_node(BLANK_SYMBOL);
+            tm->head->next->prev = tm->head;
+        }
+        tm->head = tm->head->next;
+    }
+
+    return 1;
 }
 
 void tm_print_state(const TuringMachine *tm, int window_radius) {
     /* TODO 5: Отступить от tm->head влево на window_radius узлов, вывести (2*window_radius+1)
     символов ленты, текущее состояние и указатель '^' строго под головкой. */
-    (void)tm;
-    (void)window_radius;
+
+    putchar('\n');
+
+    TapeNode *cur_node = tm->head;
+    int offset = 0, blanks = 0;
+
+    for (; offset < window_radius; offset++){
+        if (!cur_node->prev){
+            blanks += 1;
+            putchar(BLANK_SYMBOL);
+            continue;
+        }
+
+        cur_node = cur_node->prev;
+    }
+
+    for (int i = blanks; i< ((2*window_radius) + 1); i++){
+        if (!cur_node){
+            putchar(BLANK_SYMBOL);
+            continue;
+        }
+
+        putchar(cur_node->symbol);
+        cur_node = cur_node->next;
+    }
+
+    printf(" %s\n", tm->current_state);
+
+    for (int i = 0; i < offset; i++) putchar(' ');
+    printf("^\n");
+
 }
