@@ -194,3 +194,12 @@ void tm_print_state(const TuringMachine *tm, int window_radius) {
     printf("^\n");
 
 }
+
+void tm_print_tape(const TuringMachine *tm){
+    TapeNode *node = tm->head;
+    for (; node->prev; node=node->prev);
+    for (; node->next; node=node->next){
+        if (node->symbol != BLANK_SYMBOL) putchar(node->symbol);
+    }
+    putchar('\n');
+}

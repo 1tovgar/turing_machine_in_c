@@ -36,6 +36,7 @@ typedef struct {
 int tm_init(TuringMachine *tm, const char *rules_file, const char *initial_tape);
 int tm_step(TuringMachine *tm);
 void tm_print_state(const TuringMachine *tm, int window_radius);
+void tm_print_tape(const TuringMachine *tm);
 void tm_free(TuringMachine *tm);
 
 #endif

@@ -45,8 +45,9 @@ int main(int argc, char *argv[]) {
             while ((ch = getchar()) != '\n');
         }
     } while(tm_step(&tm));
-    fprintf(stdout, "\n======РЕЗУЛЬТАТ======");
-    tm_print_state(&tm, 10);
+
+    fprintf(stdout, "\n======РЕЗУЛЬТАТ======\n");
+    tm_print_tape(&tm);
 
     tm_free(&tm);
     return 0;
